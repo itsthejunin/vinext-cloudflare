@@ -2,6 +2,9 @@ node_modules/
 dist/
 .next/
 .wrangler/
+.alchemy/miniflare/
+.alchemy/pids/
+.alchemy/local/
 .env
 *.log
 .DS_Store
