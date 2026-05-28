@@ -1,15 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+import { listPosts } from "@/lib/db/queries";
+import { createPost } from "@/lib/db/mutators";
 
 export const runtime = "edge";
 
-async function db() {
-  try {
-    const mod = await import("cloudflare:workers");
-    return (mod as any).env?.DB ?? null;
-  } catch { return null; }
-}
-
-async function queue() {
+async function getQueue() {
   try {
     const mod = await import("cloudflare:workers");
     return (mod as any).env?.TASK_QUEUE ?? null;
@@ -18,12 +14,10 @@ async function queue() {
 
 export async function GET() {
   try {
-    const d = await db();
-    if (!d) return NextResponse.json([]);
-    const { results } = await d.prepare(
-      "SELECT uid, title, ai_summary, ai_tags, created_at FROM posts ORDER BY created_at DESC"
-    ).all();
-    return NextResponse.json(results);
+    const db = await getDb();
+    if (!db) return NextResponse.json([]);
+    const rows = await listPosts(db);
+    return NextResponse.json(rows);
   } catch { return NextResponse.json([]); }
 }
 
@@ -34,21 +28,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "title and content are required" }, { status: 400 });
     }
 
-    const d = await db();
-    if (!d) return NextResponse.json({ error: "DB unavailable" }, { status: 503 });
+    const db = await getDb();
+    if (!db) return NextResponse.json({ error: "DB unavailable" }, { status: 503 });
 
-    const uid = crypto.randomUUID();
+    const uid = await createPost(db, { title, content });
 
-    await d.prepare(
-      "INSERT INTO posts (uid, title, content) VALUES (?, ?, ?)"
-    ).bind(uid, title, content).run();
-
-    const q = await queue();
+    const q = await getQueue();
     if (q) {
-      await q.send({
-        type: "process-post",
-        payload: { postUid: uid },
-      });
+      await q.send({ type: "process-post", payload: { postUid: uid } });
     }
 
     return NextResponse.json({ uid, title, content, status: "created", processing: true }, { status: 201 });

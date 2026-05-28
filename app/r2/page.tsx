@@ -3,6 +3,11 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Label } from "@/components/ui/label";
 
 type UploadedFile = {
   key: string;
@@ -59,59 +64,77 @@ export default function R2Page() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white p-6">
-      <Link href="/" className="text-blue-400 hover:text-blue-300 mb-4 block">&larr; {t("nav.dashboard")}</Link>
-      <h1 className="text-3xl font-bold mb-6">📁 {t("r2.title")}</h1>
+    <div className="min-h-screen bg-background p-6">
+      <Link href="/" className="text-primary hover:underline text-sm mb-4 inline-block">
+        &larr; {t("nav.dashboard")}
+      </Link>
+      <h1 className="text-3xl font-bold mb-6">{t("r2.title")}</h1>
 
-      <form onSubmit={upload} className="bg-gray-900 rounded-lg p-4 border border-gray-800 mb-8">
-        <h2 className="text-xl font-semibold mb-3">{t("r2.uploadFile")}</h2>
-        <input
-          ref={fileRef}
-          type="file"
-          className="block w-full text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700 mb-3"
-        />
-        <button
-          type="submit"
-          disabled={uploading}
-          className="bg-purple-600 hover:bg-purple-700 disabled:bg-purple-800/50 px-4 py-2 rounded font-medium"
-        >
-          {uploading ? t("r2.uploading") : t("r2.uploadButton")}
-        </button>
-      </form>
+      <Card className="mb-8">
+        <CardHeader>
+          <CardTitle>{t("r2.uploadFile")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={upload} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="file">File</Label>
+              <input
+                ref={fileRef}
+                id="file"
+                type="file"
+                className="block w-full text-sm text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 cursor-pointer"
+              />
+            </div>
+            <Button type="submit" disabled={uploading}>
+              {uploading ? t("r2.uploading") : t("r2.uploadButton")}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
       {loading ? (
-        <p className="text-gray-400">{t("r2.loading")}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardContent className="pt-4">
+                <Skeleton className="h-8 w-8 mb-2 rounded" />
+                <Skeleton className="h-4 w-3/4 mb-1" />
+                <Skeleton className="h-3 w-1/2" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       ) : files.length === 0 ? (
-        <p className="text-gray-500">{t("r2.empty")}</p>
+        <p className="text-muted-foreground">{t("r2.empty")}</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {files.map((file) => (
-            <div key={file.key} className="bg-gray-900 rounded-lg p-4 border border-gray-800">
-              <div className="text-3xl mb-2">
-                {file.type.startsWith("image/") ? "🖼️" : "📄"}
-              </div>
-              <p className="font-medium text-sm truncate" title={file.key}>{file.key}</p>
-              <div className="text-xs text-gray-500 mt-1">
-                {formatSize(file.size)} &middot; {file.type}
-              </div>
-              <div className="flex gap-2 mt-3">
-                {file.type.startsWith("image/") && (
-                  <a
-                    href={`/api/upload/${file.key}`}
-                    target="_blank"
-                    className="text-xs bg-blue-900/50 text-blue-300 px-2 py-1 rounded hover:bg-blue-800/50"
-                  >
-                    {t("r2.view")}
-                  </a>
-                )}
-                <button
-                  onClick={() => remove(file.key)}
-                  className="text-xs bg-red-900/50 text-red-300 px-2 py-1 rounded hover:bg-red-800/50"
-                >
-                  {t("r2.delete")}
-                </button>
-              </div>
-            </div>
+            <Card key={file.key}>
+              <CardContent className="pt-4">
+                <div className="text-3xl mb-2">
+                  {file.type.startsWith("image/") ? "🖼️" : "📄"}
+                </div>
+                <p className="font-medium text-sm truncate mb-1" title={file.key}>
+                  {file.key}
+                </p>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-xs text-muted-foreground">{formatSize(file.size)}</span>
+                  <Badge variant="outline" className="text-xs">{file.type}</Badge>
+                </div>
+                <div className="flex gap-2">
+                  {file.type.startsWith("image/") && (
+                    <Button asChild variant="secondary" size="sm">
+                      <a href={`/api/upload/${file.key}`} target="_blank">
+                        {t("r2.view")}
+                      </a>
+                    </Button>
+                  )}
+                  <Button variant="destructive" size="sm" onClick={() => remove(file.key)}>
+                    {t("r2.delete")}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}

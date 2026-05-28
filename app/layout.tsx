@@ -2,7 +2,8 @@ import "./globals.css";
 import { cookies } from "next/headers";
 import { detectLanguage, getTranslations } from "../lib/i18n-server";
 import { I18nProvider } from "./components/I18nProvider";
-import { LanguageSwitcher } from "./components/LanguageSwitcher";
+import { NavBar } from "@/components/nav-bar";
+import { Toaster } from "@/components/ui/sonner";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
@@ -19,11 +20,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <I18nProvider>
-          <div className="fixed top-4 right-4 z-50">
-            <LanguageSwitcher />
-          </div>
+          <NavBar />
           {children}
         </I18nProvider>
+        <Toaster />
       </body>
     </html>
   );

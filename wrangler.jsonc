@@ -57,5 +57,9 @@
       "name": "content-processor",
       "class_name": "ContentProcessor"
     }
-  ]
+  ],
+  "vars": {
+    "BETTER_AUTH_URL": "http://localhost:5173",
+    "BETTER_AUTH_SECRET": "REPLACE_WITH_OPENSSL_RAND_HEX_32"
+  }
 }

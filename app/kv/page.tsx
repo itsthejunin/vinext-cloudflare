@@ -3,6 +3,11 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
 
 type CacheEntry = {
   key: string;
@@ -37,48 +42,61 @@ export default function KVPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white p-6">
-      <Link href="/" className="text-blue-400 hover:text-blue-300 mb-4 block">&larr; {t("nav.dashboard")}</Link>
+    <div className="min-h-screen bg-background p-6">
+      <Link href="/" className="text-primary hover:underline text-sm mb-4 inline-block">
+        &larr; {t("nav.dashboard")}
+      </Link>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold">⚡ {t("cache.title")}</h1>
-        <button
-          onClick={clearAll}
-          className="text-sm bg-red-900/50 hover:bg-red-800/50 text-red-300 px-3 py-1 rounded"
-        >
+        <h1 className="text-3xl font-bold">{t("cache.title")}</h1>
+        <Button variant="destructive" size="sm" onClick={clearAll}>
           {t("cache.clearPostCache")}
-        </button>
+        </Button>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 border border-gray-800 mb-6">
-        <p className="text-sm text-gray-400">
-          {t("cache.totalKeys")} <span className="text-white font-semibold">{entries.length}</span>
-        </p>
-      </div>
+      <Card className="mb-6">
+        <CardContent className="pt-4 pb-4">
+          <p className="text-sm text-muted-foreground">
+            {t("cache.totalKeys")}{" "}
+            <span className="text-foreground font-semibold">{entries.length}</span>
+          </p>
+        </CardContent>
+      </Card>
 
       {loading ? (
-        <p className="text-gray-400">{t("cache.loading")}</p>
+        <div className="space-y-2">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardContent className="py-3">
+                <Skeleton className="h-4 w-1/2" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       ) : entries.length === 0 ? (
-        <p className="text-gray-500">{t("cache.empty")}</p>
+        <p className="text-muted-foreground">{t("cache.empty")}</p>
       ) : (
         <div className="space-y-2">
           {entries.map((entry) => (
-            <div key={entry.key} className="bg-gray-900 rounded-lg p-3 border border-gray-800 flex items-center justify-between">
-              <div>
-                <code className="text-sm text-blue-300">{entry.key}</code>
-                <span className={`ml-2 text-xs ${entry.exists ? "text-green-400" : "text-red-400"}`}>
-                  {entry.exists ? t("cache.alive") : t("cache.expired")}
-                </span>
-                {entry.ttl && (
-                  <span className="ml-2 text-xs text-gray-500">TTL: {entry.ttl}s</span>
-                )}
-              </div>
-              <button
-                onClick={() => invalidate(entry.key)}
-                className="text-xs bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded"
-              >
-                {t("cache.invalidate")}
-              </button>
-            </div>
+            <Card key={entry.key}>
+              <CardContent className="py-3 flex items-center justify-between">
+                <div className="flex items-center gap-3 min-w-0">
+                  <code className="text-sm text-primary font-mono truncate">{entry.key}</code>
+                  <Badge variant={entry.exists ? "default" : "destructive"} className="shrink-0">
+                    {entry.exists ? t("cache.alive") : t("cache.expired")}
+                  </Badge>
+                  {entry.ttl && (
+                    <span className="text-xs text-muted-foreground shrink-0">TTL: {entry.ttl}s</span>
+                  )}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => invalidate(entry.key)}
+                >
+                  {t("cache.invalidate")}
+                </Button>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}

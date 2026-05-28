@@ -7,7 +7,11 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "types": ["@cloudflare/workers-types", "./types/env.d.ts"]
+    "types": ["./types/env.d.ts", "./worker-configuration.d.ts"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./app/*"]
+    }
   },
-  "include": ["app", "worker", "types", "*.ts"],
+  "include": ["app", "lib", "worker", "types", "*.ts"],
 }

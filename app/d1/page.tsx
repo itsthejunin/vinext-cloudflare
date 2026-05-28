@@ -3,13 +3,20 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Label } from "@/components/ui/label";
 
 type Post = {
   uid: string;
   title: string;
-  ai_summary: string | null;
-  ai_tags: string | null;
-  created_at: string;
+  aiSummary: string | null;
+  aiTags: string | null;
+  createdAt: string | null;
 };
 
 export default function D1Page() {
@@ -44,61 +51,82 @@ export default function D1Page() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white p-6">
-      <Link href="/" className="text-blue-400 hover:text-blue-300 mb-4 block">&larr; {t("nav.dashboard")}</Link>
-      <h1 className="text-3xl font-bold mb-6">📝 {t("d1.title")}</h1>
+    <div className="min-h-screen bg-background p-6">
+      <Link href="/" className="text-primary hover:underline text-sm mb-4 inline-block">
+        &larr; {t("nav.dashboard")}
+      </Link>
+      <h1 className="text-3xl font-bold mb-6">{t("d1.title")}</h1>
 
-      <form onSubmit={createPost} className="bg-gray-900 rounded-lg p-4 border border-gray-800 mb-8">
-        <h2 className="text-xl font-semibold mb-3">{t("d1.createPost")}</h2>
-        <input
-          className="w-full bg-gray-800 rounded px-3 py-2 mb-3 text-white placeholder-gray-500"
-          placeholder={t("d1.titlePlaceholder")}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <textarea
-          className="w-full bg-gray-800 rounded px-3 py-2 mb-3 text-white placeholder-gray-500"
-          placeholder={t("d1.contentPlaceholder")}
-          rows={5}
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-        />
-        <button
-          type="submit"
-          disabled={creating}
-          className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800/50 px-4 py-2 rounded font-medium"
-        >
-          {creating ? t("d1.creating") : t("d1.createButton")}
-        </button>
-        <p className="text-xs text-gray-500 mt-2">{t("d1.triggerInfo")}</p>
-      </form>
+      <Card className="mb-8">
+        <CardHeader>
+          <CardTitle>{t("d1.createPost")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={createPost} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="title">{t("d1.titlePlaceholder")}</Label>
+              <Input
+                id="title"
+                placeholder={t("d1.titlePlaceholder")}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="content">{t("d1.contentPlaceholder")}</Label>
+              <Textarea
+                id="content"
+                placeholder={t("d1.contentPlaceholder")}
+                rows={5}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <Button type="submit" disabled={creating}>
+                {creating ? t("d1.creating") : t("d1.createButton")}
+              </Button>
+              <p className="text-xs text-muted-foreground">{t("d1.triggerInfo")}</p>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
       {loading ? (
-        <p className="text-gray-400">{t("d1.loading")}</p>
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardContent className="pt-6">
+                <Skeleton className="h-5 w-3/4 mb-2" />
+                <Skeleton className="h-4 w-1/2" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       ) : posts.length === 0 ? (
-        <p className="text-gray-500">{t("d1.empty")}</p>
+        <p className="text-muted-foreground">{t("d1.empty")}</p>
       ) : (
         <div className="space-y-3">
           {posts.map((post) => (
             <Link key={post.uid} href={`/d1/${post.uid}`}>
-              <div className="bg-gray-900 rounded-lg p-4 border border-gray-800 hover:border-blue-500/50 transition-colors">
-                <div className="flex justify-between items-start">
-                  <h3 className="text-lg font-semibold">{post.title}</h3>
-                  <span className="text-xs text-gray-500">{post.created_at}</span>
-                </div>
-                {post.ai_summary && (
-                  <p className="text-sm text-gray-400 mt-2 line-clamp-2">{post.ai_summary}</p>
-                )}
-                {post.ai_tags && (
-                  <div className="flex gap-2 mt-2">
-                    {post.ai_tags.split(",").map((tag) => (
-                      <span key={tag.trim()} className="text-xs bg-blue-900/50 text-blue-300 px-2 py-0.5 rounded">
-                        {tag.trim()}
-                      </span>
-                    ))}
+              <Card className="hover:border-primary/50 transition-colors cursor-pointer">
+                <CardContent className="pt-4 pb-4">
+                  <div className="flex justify-between items-start">
+                    <h3 className="text-base font-semibold">{post.title}</h3>
+                    <span className="text-xs text-muted-foreground">{post.createdAt}</span>
                   </div>
-                )}
-              </div>
+                  {post.aiSummary && (
+                    <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{post.aiSummary}</p>
+                  )}
+                  {post.aiTags && (
+                    <div className="flex gap-2 mt-2 flex-wrap">
+                      {post.aiTags.split(",").map((tag) => (
+                        <Badge key={tag.trim()} variant="secondary">{tag.trim()}</Badge>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </Link>
           ))}
         </div>

@@ -3,15 +3,17 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getStats } from "../lib/actions";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
-type Stat = { label: string; value: string | number; href: string; color: string; icon: string };
+type Stat = { label: string; value: string | number; href: string; icon: string };
 
 const defaultStats: Stat[] = [
-  { label: "Posts", value: "—", href: "/d1", color: "from-blue-500 to-blue-700", icon: "📝" },
-  { label: "Cache", value: "—", href: "/kv", color: "from-green-500 to-green-700", icon: "⚡" },
-  { label: "Files", value: "—", href: "/r2", color: "from-purple-500 to-purple-700", icon: "📁" },
-  { label: "AI", value: "Online", href: "/ai", color: "from-pink-500 to-pink-700", icon: "🤖" },
-  { label: "Workflows", value: "—", href: "/workflows", color: "from-amber-500 to-amber-700", icon: "⚙️" },
+  { label: "Posts", value: "—", href: "/d1", icon: "📝" },
+  { label: "Cache", value: "—", href: "/kv", icon: "⚡" },
+  { label: "Files", value: "—", href: "/r2", icon: "📁" },
+  { label: "AI", value: "Online", href: "/ai", icon: "🤖" },
+  { label: "Workflows", value: "—", href: "/workflows", icon: "⚙️" },
 ];
 
 export function DashboardStats() {
@@ -21,24 +23,30 @@ export function DashboardStats() {
   useEffect(() => {
     getStats().then((data) => {
       setStats([
-        { label: t("stats.posts"), value: data.posts, href: "/d1", color: "from-blue-500 to-blue-700", icon: "📝" },
-        { label: t("stats.cache"), value: data.cacheKeys, href: "/kv", color: "from-green-500 to-green-700", icon: "⚡" },
-        { label: t("stats.files"), value: data.uploads, href: "/r2", color: "from-purple-500 to-purple-700", icon: "📁" },
-        { label: t("stats.ai"), value: data.ai, href: "/ai", color: "from-pink-500 to-pink-700", icon: "🤖" },
-        { label: t("stats.workflows"), value: data.workflows, href: "/workflows", color: "from-amber-500 to-amber-700", icon: "⚙️" },
+        { label: t("stats.posts"), value: data.posts, href: "/d1", icon: "📝" },
+        { label: t("stats.cache"), value: data.cacheKeys, href: "/kv", icon: "⚡" },
+        { label: t("stats.files"), value: data.uploads, href: "/r2", icon: "📁" },
+        { label: t("stats.ai"), value: data.ai, href: "/ai", icon: "🤖" },
+        { label: t("stats.workflows"), value: data.workflows, href: "/workflows", icon: "⚙️" },
       ]);
     });
   }, [t]);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {stats.map((s) => (
         <a key={s.label} href={s.href}>
-          <div className={`rounded-xl bg-gradient-to-br ${s.color} p-6 hover:scale-[1.02] transition-transform cursor-pointer`}>
-            <div className="text-4xl mb-3">{s.icon}</div>
-            <div className="text-4xl font-bold mb-1">{s.value}</div>
-            <div className="text-xl font-semibold mb-1">{s.label}</div>
-          </div>
+          <Card className="hover:border-primary/50 transition-colors cursor-pointer h-full">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <span className="text-2xl">{s.icon}</span>
+                <Badge variant="outline">{s.label}</Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <CardTitle className="text-4xl font-bold">{s.value}</CardTitle>
+            </CardContent>
+          </Card>
         </a>
       ))}
     </div>

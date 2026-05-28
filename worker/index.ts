@@ -1,6 +1,9 @@
 import { WorkflowEntrypoint } from "cloudflare:workers";
 import { handleImageOptimization } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { getDbFromBinding } from "../app/lib/db";
+import { getPost } from "../app/lib/db/queries";
+import { upsertAiMetadata } from "../app/lib/db/mutators";
 
 interface Env {
   ASSETS: Fetcher;
@@ -28,10 +31,10 @@ export class ContentProcessor extends WorkflowEntrypoint {
   async run(event: { payload: { postUid: string } }, step: WorkflowStep) {
     const { postUid } = event.payload;
     const env = this.env as Env;
+    const db = getDbFromBinding(env.DB);
 
     const summary = await step.do("generate-summary", async () => {
-      const post = await env.DB.prepare("SELECT title, content FROM posts WHERE uid = ?")
-        .bind(postUid).first<{ title: string; content: string }>();
+      const post = await getPost(db, postUid);
       if (!post) throw new Error(`Post ${postUid} not found`);
 
       const text = `Title: ${post.title}\n\n${post.content.slice(0, 2000)}`;
@@ -43,8 +46,7 @@ export class ContentProcessor extends WorkflowEntrypoint {
     });
 
     const tags = await step.do("suggest-tags", async () => {
-      const post = await env.DB.prepare("SELECT title, content FROM posts WHERE uid = ?")
-        .bind(postUid).first<{ title: string; content: string }>();
+      const post = await getPost(db, postUid);
       if (!post) throw new Error(`Post ${postUid} not found`);
 
       const text = `${post.title}\n\n${post.content.slice(0, 1000)}`;
@@ -56,24 +58,23 @@ export class ContentProcessor extends WorkflowEntrypoint {
     });
 
     await step.do("cache-post", async () => {
-      const post = await env.DB.prepare("SELECT * FROM posts WHERE uid = ?")
-        .bind(postUid).first();
+      const post = await getPost(db, postUid);
       if (post) {
-        await env.CACHE.put(`post:${postUid}`, JSON.stringify({ ...post, ai_summary: summary, ai_tags: tags }), {
-          expirationTtl: 300,
-        });
+        await env.CACHE.put(
+          `post:${postUid}`,
+          JSON.stringify({ ...post, ai_summary: summary, ai_tags: tags }),
+          { expirationTtl: 300 }
+        );
       }
     });
 
     await step.do("update-metadata", async () => {
-      const metaUid = crypto.randomUUID();
-
-      await env.DB.prepare("UPDATE posts SET ai_summary = ?, ai_tags = ?, updated_at = datetime('now') WHERE uid = ?")
-        .bind(summary, tags, postUid).run();
-
-      await env.DB.prepare(
-        "INSERT INTO ai_metadata (uid, post_uid, model, summary, tags) VALUES (?, ?, ?, ?, ?)"
-      ).bind(metaUid, postUid, "@cf/meta/llama-3.1-8b-instruct", summary, tags).run();
+      await upsertAiMetadata(db, {
+        postUid,
+        model: "@cf/meta/llama-3.1-8b-instruct",
+        summary,
+        tags,
+      });
     });
 
     return { postUid, summary, tags, status: "completed" };

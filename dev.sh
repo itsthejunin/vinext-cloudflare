@@ -54,8 +54,15 @@ case "$ACTION" in
     ;;
   db:migrate)
     echo "→ Applying D1 migrations..."
-    wrangler d1 execute content-hub-db --local --file=./migrations/001_create_tables.sql 2>&1
+    for f in ./migrations/*.sql; do
+      echo "  → $f"
+      wrangler d1 execute content-hub-db --local --file="$f" 2>&1 || true
+    done
     echo "  done"
+    ;;
+  seed)
+    shift
+    bun seeders/cli.ts "$@"
     ;;
   status)
     echo "→ Dev servers:"
@@ -98,9 +105,10 @@ case "$ACTION" in
     echo "  clean   remove build artifacts"
     echo "  reset   kill + clean + reset D1 state"
     echo "  wipe    kill + delete node_modules + reinstall"
-    echo "  build     run vp build"
+    echo "  build       run vp build"
     echo "  db:migrate  run D1 migrations locally"
-    echo "  status    show what's running"
+    echo "  seed        run seeders (pass args: [SeederName] [--fresh] [--count=N] [--list])"
+    echo "  status      show what's running"
     exit 1
     ;;
 esac

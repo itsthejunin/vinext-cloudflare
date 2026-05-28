@@ -49,6 +49,9 @@ const site = await Vite("content-hub", {
     TASK_QUEUE: taskQueue,
     AI: ai,
     CONTENT_WORKFLOW: contentWorkflow,
+    vars: {
+      BETTER_AUTH_URL: "https://your-production-url.workers.dev",
+    },
   },
   eventSources: [
     {
