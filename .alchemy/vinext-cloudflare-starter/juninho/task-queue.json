@@ -1,0 +1,31 @@
+{
+  "kind": "cloudflare::Queue",
+  "id": "task-queue",
+  "fqn": "vinext-cloudflare-starter/juninho/task-queue",
+  "seq": 3,
+  "data": {},
+  "status": "created",
+  "output": {
+    "Symbol(alchemy::ResourceKind)": "cloudflare::Queue",
+    "Symbol(alchemy::ResourceID)": "task-queue",
+    "Symbol(alchemy::ResourceFQN)": "vinext-cloudflare-starter/juninho/task-queue",
+    "Symbol(alchemy::ResourceScope)": {
+      "@scope": null
+    },
+    "Symbol(alchemy::ResourceSeq)": 3,
+    "type": "queue",
+    "id": "",
+    "name": "vinext-cloudflare-starter-task-queue-juninho",
+    "dev": {
+      "id": "task-queue",
+      "remote": false
+    },
+    "createdOn": "2026-05-28T00:32:10.987Z",
+    "modifiedOn": "2026-05-28T00:32:10.987Z"
+  },
+  "props": {
+    "dev": {
+      "force": true
+    }
+  }
+}

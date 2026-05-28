@@ -1,0 +1,61 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "app-router-cloudflare",
+  "compatibility_date": "2026-02-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "./worker/index.ts",
+  "preview_urls": true,
+  "assets": {
+    "not_found_handling": "none",
+    "binding": "ASSETS"
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "content-hub-db",
+      "database_id": "local-dev"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "local-dev"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "content-hub-uploads"
+    }
+  ],
+  "queues": {
+    "consumers": [
+      {
+        "queue": "task-queue",
+        "max_batch_size": 5,
+        "max_batch_timeout": 3,
+        "max_concurrency": 2,
+        "max_retries": 3
+      }
+    ],
+    "producers": [
+      {
+        "binding": "TASK_QUEUE",
+        "queue": "task-queue"
+      }
+    ]
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "workflows": [
+    {
+      "binding": "CONTENT_WORKFLOW",
+      "name": "content-processor",
+      "class_name": "ContentProcessor"
+    }
+  ]
+}

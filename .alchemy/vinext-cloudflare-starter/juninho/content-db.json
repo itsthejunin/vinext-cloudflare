@@ -1,0 +1,41 @@
+{
+  "kind": "cloudflare::D1Database",
+  "id": "content-db",
+  "fqn": "vinext-cloudflare-starter/juninho/content-db",
+  "seq": 0,
+  "data": {},
+  "status": "created",
+  "output": {
+    "Symbol(alchemy::ResourceKind)": "cloudflare::D1Database",
+    "Symbol(alchemy::ResourceID)": "content-db",
+    "Symbol(alchemy::ResourceFQN)": "vinext-cloudflare-starter/juninho/content-db",
+    "Symbol(alchemy::ResourceScope)": {
+      "@scope": null
+    },
+    "Symbol(alchemy::ResourceSeq)": 0,
+    "type": "d1",
+    "id": "",
+    "name": "content-hub-db",
+    "migrationsDir": "./migrations",
+    "migrationsTable": "d1_migrations",
+    "dev": {
+      "id": "content-hub-db",
+      "remote": false
+    },
+    "jurisdiction": "default"
+  },
+  "props": {
+    "name": "content-hub-db",
+    "migrationsDir": "./migrations",
+    "migrationsFiles": [
+      {
+        "id": "001_create_tables.sql",
+        "hash": "a4030b72262a472863e427ead2d4818c521912479b293164cc19abc856510af4"
+      }
+    ],
+    "importFiles": [],
+    "dev": {
+      "force": true
+    }
+  }
+}

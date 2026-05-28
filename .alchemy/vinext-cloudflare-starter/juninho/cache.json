@@ -1,0 +1,32 @@
+{
+  "kind": "cloudflare::KVNamespace",
+  "id": "cache",
+  "fqn": "vinext-cloudflare-starter/juninho/cache",
+  "seq": 1,
+  "data": {},
+  "status": "created",
+  "output": {
+    "Symbol(alchemy::ResourceKind)": "cloudflare::KVNamespace",
+    "Symbol(alchemy::ResourceID)": "cache",
+    "Symbol(alchemy::ResourceFQN)": "vinext-cloudflare-starter/juninho/cache",
+    "Symbol(alchemy::ResourceScope)": {
+      "@scope": null
+    },
+    "Symbol(alchemy::ResourceSeq)": 1,
+    "type": "kv_namespace",
+    "namespaceId": "",
+    "title": "content-hub-cache",
+    "dev": {
+      "id": "cache",
+      "remote": false
+    },
+    "createdAt": 1779928330983,
+    "modifiedAt": 1779928330983
+  },
+  "props": {
+    "title": "content-hub-cache",
+    "dev": {
+      "force": true
+    }
+  }
+}

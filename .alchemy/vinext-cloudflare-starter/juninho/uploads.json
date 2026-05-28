@@ -1,0 +1,36 @@
+{
+  "kind": "cloudflare::R2Bucket",
+  "id": "uploads",
+  "fqn": "vinext-cloudflare-starter/juninho/uploads",
+  "seq": 2,
+  "data": {},
+  "status": "created",
+  "output": {
+    "Symbol(alchemy::ResourceKind)": "cloudflare::R2Bucket",
+    "Symbol(alchemy::ResourceID)": "uploads",
+    "Symbol(alchemy::ResourceFQN)": "vinext-cloudflare-starter/juninho/uploads",
+    "Symbol(alchemy::ResourceScope)": {
+      "@scope": null
+    },
+    "Symbol(alchemy::ResourceSeq)": 2,
+    "name": "content-hub-uploads",
+    "location": "",
+    "creationDate": {
+      "@date": "2026-05-28T00:32:10.985Z"
+    },
+    "jurisdiction": "default",
+    "type": "r2_bucket",
+    "accountId": "",
+    "dev": {
+      "id": "content-hub-uploads",
+      "remote": false,
+      "isDeployed": false
+    }
+  },
+  "props": {
+    "name": "content-hub-uploads",
+    "dev": {
+      "force": true
+    }
+  }
+}

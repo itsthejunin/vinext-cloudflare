@@ -1,0 +1,41 @@
+{
+  "name": "vinext-cloudflare-starter",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "./dev.sh dev",
+    "dev:fresh": "./dev.sh fresh",
+    "dev:infra": "alchemy dev",
+    "dev:db:migrate": "./dev.sh db:migrate",
+    "dev:help": "./dev.sh",
+    "kill": "./dev.sh kill",
+    "clean": "./dev.sh clean",
+    "reset": "./dev.sh reset",
+    "status": "./dev.sh status",
+    "wipe": "./dev.sh wipe",
+    "db:migrate": "./dev.sh db:migrate",
+    "build": "vp build",
+    "preview": "vp preview",
+    "deploy": "vp build && alchemy deploy",
+    "destroy": "alchemy destroy"
+  },
+  "dependencies": {
+    "@cloudflare/vite-plugin": "^1.31.0",
+    "@vitejs/plugin-react": "^6.0.1",
+    "@vitejs/plugin-rsc": "^0.5.23",
+    "alchemy": "^0.93.9",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "react-server-dom-webpack": "^19.2.5",
+    "tailwindcss": "3.4.17",
+    "vinext": "^0.0.53",
+    "vite": "npm:@voidzero-dev/vite-plus-core@0.1.17",
+    "wrangler": "^4.80.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.0.0",
+    "vite-plus": "0.1.17"
+  }
+}
