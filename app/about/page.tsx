@@ -1,10 +1,16 @@
+"use client";
+
+import { useTranslation } from "react-i18next";
+
 export default function AboutPage() {
+  const { t } = useTranslation();
+
   return (
     <main>
-      <h1>About</h1>
-      <p>This is a vinext app deployed on Cloudflare Workers.</p>
-      <p>It uses React Server Components with server-side rendering.</p>
-      <a href="/">Back to home</a>
+      <h1>{t("about.title")}</h1>
+      <p>{t("about.description")}</p>
+      <p>{t("about.rsc")}</p>
+      <a href="/">{t("nav.backToHome")}</a>
     </main>
   );
 }

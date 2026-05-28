@@ -21,7 +21,7 @@ export async function GET() {
     const d = await db();
     if (!d) return NextResponse.json([]);
     const { results } = await d.prepare(
-      "SELECT id, title, ai_summary, ai_tags, created_at FROM posts ORDER BY created_at DESC"
+      "SELECT uid, title, ai_summary, ai_tags, created_at FROM posts ORDER BY created_at DESC"
     ).all();
     return NextResponse.json(results);
   } catch { return NextResponse.json([]); }
@@ -37,20 +37,20 @@ export async function POST(request: NextRequest) {
     const d = await db();
     if (!d) return NextResponse.json({ error: "DB unavailable" }, { status: 503 });
 
-    const { meta } = await d.prepare(
-      "INSERT INTO posts (title, content) VALUES (?, ?)"
-    ).bind(title, content).run();
+    const uid = crypto.randomUUID();
 
-    const postId = meta.last_row_id;
+    await d.prepare(
+      "INSERT INTO posts (uid, title, content) VALUES (?, ?, ?)"
+    ).bind(uid, title, content).run();
 
     const q = await queue();
     if (q) {
       await q.send({
         type: "process-post",
-        payload: { postId: Number(postId) },
+        payload: { postUid: uid },
       });
     }
 
-    return NextResponse.json({ id: Number(postId), title, content, status: "created", processing: true }, { status: 201 });
+    return NextResponse.json({ uid, title, content, status: "created", processing: true }, { status: 201 });
   } catch { return NextResponse.json({ error: "service unavailable" }, { status: 503 }); }
 }

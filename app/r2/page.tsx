@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 
 type UploadedFile = {
   key: string;
@@ -11,6 +12,7 @@ type UploadedFile = {
 };
 
 export default function R2Page() {
+  const { t } = useTranslation();
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -58,11 +60,11 @@ export default function R2Page() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-white p-6">
-      <Link href="/" className="text-blue-400 hover:text-blue-300 mb-4 block">&larr; Dashboard</Link>
-      <h1 className="text-3xl font-bold mb-6">📁 R2 Bucket — File Manager</h1>
+      <Link href="/" className="text-blue-400 hover:text-blue-300 mb-4 block">&larr; {t("nav.dashboard")}</Link>
+      <h1 className="text-3xl font-bold mb-6">📁 {t("r2.title")}</h1>
 
       <form onSubmit={upload} className="bg-gray-900 rounded-lg p-4 border border-gray-800 mb-8">
-        <h2 className="text-xl font-semibold mb-3">Upload File</h2>
+        <h2 className="text-xl font-semibold mb-3">{t("r2.uploadFile")}</h2>
         <input
           ref={fileRef}
           type="file"
@@ -73,14 +75,14 @@ export default function R2Page() {
           disabled={uploading}
           className="bg-purple-600 hover:bg-purple-700 disabled:bg-purple-800/50 px-4 py-2 rounded font-medium"
         >
-          {uploading ? "Uploading..." : "Upload to R2"}
+          {uploading ? t("r2.uploading") : t("r2.uploadButton")}
         </button>
       </form>
 
       {loading ? (
-        <p className="text-gray-400">Loading files...</p>
+        <p className="text-gray-400">{t("r2.loading")}</p>
       ) : files.length === 0 ? (
-        <p className="text-gray-500">No files uploaded yet.</p>
+        <p className="text-gray-500">{t("r2.empty")}</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {files.map((file) => (
@@ -99,14 +101,14 @@ export default function R2Page() {
                     target="_blank"
                     className="text-xs bg-blue-900/50 text-blue-300 px-2 py-1 rounded hover:bg-blue-800/50"
                   >
-                    View
+                    {t("r2.view")}
                   </a>
                 )}
                 <button
                   onClick={() => remove(file.key)}
                   className="text-xs bg-red-900/50 text-red-300 px-2 py-1 rounded hover:bg-red-800/50"
                 >
-                  Delete
+                  {t("r2.delete")}
                 </button>
               </div>
             </div>

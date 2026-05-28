@@ -30,29 +30,29 @@ export async function POST(request: NextRequest) {
     const env = await cf();
     if (!env) return NextResponse.json({ error: "bindings unavailable" }, { status: 503 });
 
-    const { postId } = await request.json() as { postId?: number };
-    if (!postId) {
-      return NextResponse.json({ error: "postId is required" }, { status: 400 });
+    const { postUid } = await request.json() as { postUid?: string };
+    if (!postUid) {
+      return NextResponse.json({ error: "postUid is required" }, { status: 400 });
     }
 
-    const post = await env.DB.prepare("SELECT id FROM posts WHERE id = ?")
-      .bind(postId).first();
+    const post = await env.DB.prepare("SELECT uid FROM posts WHERE uid = ?")
+      .bind(postUid).first();
     if (!post) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
-    const instance = await env.CONTENT_WORKFLOW.create({ postId });
+    const instance = await env.CONTENT_WORKFLOW.create({ postUid });
 
-    await env.CACHE.put(`workflow:${postId}`, JSON.stringify({
+    await env.CACHE.put(`workflow:${postUid}`, JSON.stringify({
       workflowId: instance.id,
       status: "running",
-      postId,
+      postUid,
       createdAt: new Date().toISOString(),
     }), { expirationTtl: 86400 });
 
     return NextResponse.json({
       workflowId: instance.id,
-      postId,
+      postUid,
       status: "running",
     }, { status: 201 });
   } catch { return NextResponse.json({ error: "service unavailable" }, { status: 503 }); }

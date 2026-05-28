@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 
 type CacheEntry = {
   key: string;
@@ -10,6 +11,7 @@ type CacheEntry = {
 };
 
 export default function KVPage() {
+  const { t } = useTranslation();
   const [entries, setEntries] = useState<CacheEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -36,27 +38,27 @@ export default function KVPage() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-white p-6">
-      <Link href="/" className="text-blue-400 hover:text-blue-300 mb-4 block">&larr; Dashboard</Link>
+      <Link href="/" className="text-blue-400 hover:text-blue-300 mb-4 block">&larr; {t("nav.dashboard")}</Link>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold">⚡ KV Cache</h1>
+        <h1 className="text-3xl font-bold">⚡ {t("cache.title")}</h1>
         <button
           onClick={clearAll}
           className="text-sm bg-red-900/50 hover:bg-red-800/50 text-red-300 px-3 py-1 rounded"
         >
-          Clear post cache
+          {t("cache.clearPostCache")}
         </button>
       </div>
 
       <div className="bg-gray-900 rounded-lg p-4 border border-gray-800 mb-6">
         <p className="text-sm text-gray-400">
-          Total cached keys: <span className="text-white font-semibold">{entries.length}</span>
+          {t("cache.totalKeys")} <span className="text-white font-semibold">{entries.length}</span>
         </p>
       </div>
 
       {loading ? (
-        <p className="text-gray-400">Loading cache entries...</p>
+        <p className="text-gray-400">{t("cache.loading")}</p>
       ) : entries.length === 0 ? (
-        <p className="text-gray-500">No cached entries. Create a post to see it cached here.</p>
+        <p className="text-gray-500">{t("cache.empty")}</p>
       ) : (
         <div className="space-y-2">
           {entries.map((entry) => (
@@ -64,7 +66,7 @@ export default function KVPage() {
               <div>
                 <code className="text-sm text-blue-300">{entry.key}</code>
                 <span className={`ml-2 text-xs ${entry.exists ? "text-green-400" : "text-red-400"}`}>
-                  {entry.exists ? "alive" : "expired"}
+                  {entry.exists ? t("cache.alive") : t("cache.expired")}
                 </span>
                 {entry.ttl && (
                   <span className="ml-2 text-xs text-gray-500">TTL: {entry.ttl}s</span>
@@ -74,7 +76,7 @@ export default function KVPage() {
                 onClick={() => invalidate(entry.key)}
                 className="text-xs bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded"
               >
-                invalidate
+                {t("cache.invalidate")}
               </button>
             </div>
           ))}

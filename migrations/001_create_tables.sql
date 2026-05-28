@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS posts (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT PRIMARY KEY,
   title TEXT NOT NULL,
   content TEXT NOT NULL,
   ai_summary TEXT,
@@ -9,14 +9,14 @@ CREATE TABLE IF NOT EXISTS posts (
 );
 
 CREATE TABLE IF NOT EXISTS ai_metadata (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  post_id INTEGER NOT NULL,
+  uid TEXT PRIMARY KEY,
+  post_uid TEXT NOT NULL,
   model TEXT NOT NULL,
   summary TEXT,
   tags TEXT,
   sentiment TEXT,
   created_at TEXT DEFAULT (datetime('now')),
-  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+  FOREIGN KEY (post_uid) REFERENCES posts(uid) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS idx_ai_metadata_post_id ON ai_metadata(post_id);
+CREATE INDEX IF NOT EXISTS idx_ai_metadata_post_uid ON ai_metadata(post_uid);
