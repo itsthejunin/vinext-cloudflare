@@ -21,7 +21,8 @@
     "db:generate": "drizzle-kit generate",
     "db:push:prod": "drizzle-kit push",
     "db:seed": "bun seeders/cli.ts",
-    "db:seed:fresh": "bun seeders/cli.ts --fresh"
+    "db:seed:fresh": "bun seeders/cli.ts --fresh",
+    "push:generate-keys": "bun x web-push generate-vapid-keys"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -31,6 +32,7 @@
     "@hookform/resolvers": "^5.4.0",
     "@vitejs/plugin-react": "^6.0.1",
     "@vitejs/plugin-rsc": "^0.5.23",
+    "agents": "^0.13.3",
     "alchemy": "^0.93.9",
     "autoprefixer": "^10.4.21",
     "better-auth": "^1.6.11",
@@ -64,9 +66,12 @@
     "vaul": "^1.1.2",
     "vinext": "^0.0.53",
     "vite": "npm:@voidzero-dev/vite-plus-core@0.1.17",
-    "wrangler": "^4.80.0"
+    "web-push": "^3.6.7",
+    "wrangler": "^4.80.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@types/web-push": "^3.6.4",
     "vite-plus": "0.1.17"
   }
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { workflowSchema } from "@/app/lib/schemas/workflow";
 
 export const runtime = "edge";
 
@@ -27,13 +28,19 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const body = await request.json();
+    const validation = workflowSchema.safeParse(body);
+
+    if (!validation.success) {
+      return NextResponse.json({ 
+        error: "Validation failed", 
+        details: validation.error.format() 
+      }, { status: 400 });
+    }
+
+    const { postUid } = validation.data;
     const env = await cf();
     if (!env) return NextResponse.json({ error: "bindings unavailable" }, { status: 503 });
-
-    const { postUid } = await request.json() as { postUid?: string };
-    if (!postUid) {
-      return NextResponse.json({ error: "postUid is required" }, { status: 400 });
-    }
 
     const post = await env.DB.prepare("SELECT uid FROM posts WHERE uid = ?")
       .bind(postUid).first();
@@ -57,3 +64,4 @@ export async function POST(request: NextRequest) {
     }, { status: 201 });
   } catch { return NextResponse.json({ error: "service unavailable" }, { status: 503 }); }
 }
+

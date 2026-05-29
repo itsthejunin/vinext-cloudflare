@@ -7,6 +7,7 @@ import {
   Queue,
   Ai,
   Workflow,
+  DurableObject,
 } from "alchemy/cloudflare";
 
 const app = await alchemy("vinext-cloudflare-starter");
@@ -37,6 +38,10 @@ export const contentWorkflow = Workflow("content-processor", {
   className: "ContentProcessor",
 });
 
+export const reminderAgent = DurableObject("ReminderAgent", {
+  className: "ReminderAgent",
+});
+
 // ── Site (build + deploy) ──────────────────────────────────────────
 
 const site = await Vite("content-hub", {
@@ -49,8 +54,12 @@ const site = await Vite("content-hub", {
     TASK_QUEUE: taskQueue,
     AI: ai,
     CONTENT_WORKFLOW: contentWorkflow,
+    ReminderAgent: reminderAgent,
     vars: {
       BETTER_AUTH_URL: "https://your-production-url.workers.dev",
+      VAPID_SUBJECT: "mailto:you@example.com",
+      VAPID_PUBLIC_KEY: "process.env.VAPID_PUBLIC_KEY",
+      VAPID_PRIVATE_KEY: "process.env.VAPID_PRIVATE_KEY",
     },
   },
   eventSources: [

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
-import { listPosts } from "@/lib/db/queries";
-import { createPost } from "@/lib/db/mutators";
+import { getDb } from "@/app/lib/db";
+import { listPosts } from "@/app/lib/db/queries";
+import { createPost } from "@/app/lib/db/mutators";
+import { postSchema } from "@/app/lib/schemas/post";
 
 export const runtime = "edge";
 
@@ -23,10 +24,17 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { title, content } = await request.json() as { title?: string; content?: string };
-    if (!title || !content) {
-      return NextResponse.json({ error: "title and content are required" }, { status: 400 });
+    const body = await request.json();
+    const result = postSchema.safeParse(body);
+
+    if (!result.success) {
+      return NextResponse.json({ 
+        error: "Validation failed", 
+        details: result.error.format() 
+      }, { status: 400 });
     }
+
+    const { title, content } = result.data;
 
     const db = await getDb();
     if (!db) return NextResponse.json({ error: "DB unavailable" }, { status: 503 });
@@ -41,3 +49,4 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ uid, title, content, status: "created", processing: true }, { status: 201 });
   } catch { return NextResponse.json({ error: "service unavailable" }, { status: 503 }); }
 }
+

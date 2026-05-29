@@ -58,8 +58,27 @@
       "class_name": "ContentProcessor"
     }
   ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ReminderAgent",
+        "class_name": "ReminderAgent"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "ReminderAgent"
+      ]
+    }
+  ],
   "vars": {
     "BETTER_AUTH_URL": "http://localhost:5173",
-    "BETTER_AUTH_SECRET": "REPLACE_WITH_OPENSSL_RAND_HEX_32"
+    "BETTER_AUTH_SECRET": "REPLACE_WITH_OPENSSL_RAND_HEX_32",
+    "VAPID_PUBLIC_KEY": "REPLACE_WITH_YOUR_PUBLIC_KEY",
+    "VAPID_PRIVATE_KEY": "REPLACE_WITH_YOUR_PRIVATE_KEY",
+    "VAPID_SUBJECT": "mailto:you@example.com"
   }
 }

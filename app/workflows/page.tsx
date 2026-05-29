@@ -3,12 +3,22 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { workflowSchema, type WorkflowValues } from "@/app/lib/schemas/workflow";
+import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { Button } from "@/app/components/ui/button";
+import { Input } from "@/app/components/ui/input";
+import { Badge } from "@/app/components/ui/badge";
+import { Skeleton } from "@/app/components/ui/skeleton";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/app/components/ui/form";
 
 type WorkflowJob = {
   key: string;
@@ -22,7 +32,13 @@ export default function WorkflowsPage() {
   const { t } = useTranslation();
   const [jobs, setJobs] = useState<WorkflowJob[]>([]);
   const [loading, setLoading] = useState(true);
-  const [postUid, setPostUid] = useState("");
+
+  const form = useForm<WorkflowValues>({
+    resolver: zodResolver(workflowSchema),
+    defaultValues: {
+      postUid: "",
+    },
+  });
 
   const fetchJobs = useCallback(async () => {
     const res = await fetch("/api/workflows");
@@ -35,15 +51,13 @@ export default function WorkflowsPage() {
 
   useEffect(() => { fetchJobs(); }, [fetchJobs]);
 
-  const triggerWorkflow = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!postUid) return;
+  const onSubmit = async (values: WorkflowValues) => {
     await fetch("/api/workflows", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ postUid }),
+      body: JSON.stringify(values),
     });
-    setPostUid("");
+    form.reset();
     setTimeout(fetchJobs, 1000);
   };
 
@@ -83,24 +97,34 @@ export default function WorkflowsPage() {
             <CardTitle className="text-base">{t("workflows.trigger")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={triggerWorkflow} className="space-y-3">
-              <div className="space-y-2">
-                <Label htmlFor="postUid">{t("workflows.postUidPlaceholder")}</Label>
-                <Input
-                  id="postUid"
-                  placeholder={t("workflows.postUidPlaceholder")}
-                  value={postUid}
-                  onChange={(e) => setPostUid(e.target.value)}
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+                <FormField
+                  control={form.control}
+                  name="postUid"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("workflows.postUidPlaceholder")}</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={t("workflows.postUidPlaceholder")}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-              </div>
-              <Button type="submit" className="w-full">
-                {t("workflows.run")}
-              </Button>
-              <p className="text-xs text-muted-foreground">{t("workflows.triggerInfo")}</p>
-            </form>
+                <Button type="submit" className="w-full">
+                  {t("workflows.run")}
+                </Button>
+                <p className="text-xs text-muted-foreground">{t("workflows.triggerInfo")}</p>
+              </form>
+            </Form>
           </CardContent>
         </Card>
       </div>
+
 
       {loading ? (
         <div className="space-y-2">

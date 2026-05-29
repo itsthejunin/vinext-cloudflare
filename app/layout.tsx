@@ -2,8 +2,8 @@ import "./globals.css";
 import { cookies } from "next/headers";
 import { detectLanguage, getTranslations } from "../lib/i18n-server";
 import { I18nProvider } from "./components/I18nProvider";
-import { NavBar } from "@/components/nav-bar";
-import { Toaster } from "@/components/ui/sonner";
+import { NavBar } from "@/app/components/nav-bar";
+import { Toaster } from "@/app/components/ui/sonner";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();

@@ -1,9 +1,19 @@
-import { env } from "cloudflare:workers";
 import { NextRequest, NextResponse } from "next/server";
+import { uploadSchema } from "@/app/lib/schemas/upload";
 
 export const runtime = "edge";
 
+async function getEnv() {
+  try {
+    const mod = await import("cloudflare:workers");
+    return (mod as any).env ?? null;
+  } catch { return null; }
+}
+
 export async function GET() {
+  const env = await getEnv();
+  if (!env?.UPLOADS) return NextResponse.json({ count: 0, files: [] });
+
   const objects = await env.UPLOADS.list();
   const files = await Promise.all(
     objects.objects.map(async (obj) => {
@@ -22,27 +32,41 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const formData = await request.formData();
-  const file = formData.get("file") as File | null;
-  if (!file) {
-    return NextResponse.json({ error: "no file provided" }, { status: 400 });
+  try {
+    const formData = await request.formData();
+    const file = formData.get("file");
+    
+    const validation = uploadSchema.safeParse({ file });
+
+    if (!validation.success) {
+      return NextResponse.json({ 
+        error: "Validation failed", 
+        details: validation.error.format() 
+      }, { status: 400 });
+    }
+
+    const validatedFile = validation.data.file as File;
+    const env = await getEnv();
+    if (!env?.UPLOADS) return NextResponse.json({ error: "Storage unavailable" }, { status: 503 });
+
+    const key = `${Date.now()}-${validatedFile.name}`;
+    const buffer = await validatedFile.arrayBuffer();
+
+    await env.UPLOADS.put(key, buffer, {
+      httpMetadata: { contentType: validatedFile.type },
+      customMetadata: { originalName: validatedFile.name },
+    });
+
+    return NextResponse.json({
+      key,
+      name: validatedFile.name,
+      size: validatedFile.size,
+      type: validatedFile.type,
+      url: `/api/upload/${key}`,
+    }, { status: 201 });
+  } catch (error) {
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-
-  const key = `${Date.now()}-${file.name}`;
-  const buffer = await file.arrayBuffer();
-
-  await env.UPLOADS.put(key, buffer, {
-    httpMetadata: { contentType: file.type },
-    customMetadata: { originalName: file.name },
-  });
-
-  return NextResponse.json({
-    key,
-    name: file.name,
-    size: file.size,
-    type: file.type,
-    url: `/api/upload/${key}`,
-  }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {
@@ -51,6 +75,10 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "key is required" }, { status: 400 });
   }
 
+  const env = await getEnv();
+  if (!env?.UPLOADS) return NextResponse.json({ error: "Storage unavailable" }, { status: 503 });
+
   await env.UPLOADS.delete(key);
   return NextResponse.json({ deleted: key });
 }
+

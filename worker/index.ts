@@ -4,6 +4,10 @@ import handler from "vinext/server/app-router-entry";
 import { getDbFromBinding } from "../app/lib/db";
 import { getPost } from "../app/lib/db/queries";
 import { upsertAiMetadata } from "../app/lib/db/mutators";
+import { routeAgentRequest } from "agents";
+import { ReminderAgent } from "./reminder-agent";
+
+export { ReminderAgent };
 
 interface Env {
   ASSETS: Fetcher;
@@ -20,6 +24,10 @@ interface Env {
   TASK_QUEUE: Queue;
   AI: Ai;
   CONTENT_WORKFLOW: Workflow;
+  VAPID_PUBLIC_KEY: string;
+  VAPID_PRIVATE_KEY: string;
+  VAPID_SUBJECT: string;
+  ReminderAgent: DurableObjectNamespace;
 }
 
 type PostMessage = {
@@ -83,6 +91,9 @@ export class ContentProcessor extends WorkflowEntrypoint {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const agentResponse = await routeAgentRequest(request, env);
+    if (agentResponse) return agentResponse;
+
     const url = new URL(request.url);
 
     if (url.pathname === "/_vinext/image") {

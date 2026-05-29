@@ -1,12 +1,13 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { count } from "drizzle-orm";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { getDb } from "@/lib/db";
-import { posts } from "@/lib/db/schema";
+import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar";
+import { Badge } from "@/app/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { Separator } from "@/app/components/ui/separator";
+import { getDb } from "@/app/lib/db";
+import { posts } from "@/app/lib/db/schema";
+import { PushNotificationsDemo } from "@/app/components/push-notifications-demo";
 
 async function getSession() {
   try {
@@ -96,33 +97,37 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle className="text-base">Session Details</CardTitle>
-          <CardDescription>Raw session data — visible only when authenticated</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <pre className="text-xs bg-muted rounded-md p-4 overflow-auto">
-            {JSON.stringify(
-              {
-                user: {
-                  id: session.user.id,
-                  name: session.user.name,
-                  email: session.user.email,
-                  emailVerified: session.user.emailVerified,
-                  createdAt: session.user.createdAt,
+      <div className="grid gap-6 md:grid-cols-2 mt-6">
+        <PushNotificationsDemo userId={session.user.id} />
+        
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Session Details</CardTitle>
+            <CardDescription>Raw session data</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <pre className="text-xs bg-muted rounded-md p-4 overflow-auto max-h-[300px]">
+              {JSON.stringify(
+                {
+                  user: {
+                    id: session.user.id,
+                    name: session.user.name,
+                    email: session.user.email,
+                    emailVerified: session.user.emailVerified,
+                    createdAt: session.user.createdAt,
+                  },
+                  session: {
+                    id: session.session.id,
+                    expiresAt: session.session.expiresAt,
+                  },
                 },
-                session: {
-                  id: session.session.id,
-                  expiresAt: session.session.expiresAt,
-                },
-              },
-              null,
-              2,
-            )}
-          </pre>
-        </CardContent>
-      </Card>
+                null,
+                2,
+              )}
+            </pre>
+          </CardContent>
+        </Card>
+      </div>
     </main>
   );
 }

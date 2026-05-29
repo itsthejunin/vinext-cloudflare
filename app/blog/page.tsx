@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { getDb } from "@/lib/db";
-import { listPosts } from "@/lib/db/queries";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { getDb } from "@/app/lib/db";
+import { listPosts } from "@/app/lib/db/queries";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { Badge } from "@/app/components/ui/badge";
 
 export default async function BlogPage() {
   const db = await getDb();

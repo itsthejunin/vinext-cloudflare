@@ -6,6 +6,53 @@ Aplicação vinext (Next.js API surface sobre Vite) + Cloudflare Workers + Alche
 
 **Stack:** vinext, @cloudflare/vite-plugin, @vitejs/plugin-rsc, Alchemy, Tailwind CSS v3, Bun.
 
+## Padrão Obrigatório: Validação de Formulários Robustas
+
+Para todos os novos formulários, **DEVE-SE** usar o padrão robusto com `react-hook-form`, `zod` e os componentes de UI em `@/components/ui/form`.
+
+### Benefícios
+- **Validação síncrona/asíncrona** com feedback imediato por campo.
+- **Tipagem estática** automática via Zod inferência.
+- **Acessibilidade (A11y)** nativa com ARIA attributes.
+- **Manutenibilidade** centralizada em esquemas reutilizáveis.
+
+### Exemplo de Implementação
+
+```tsx
+const schema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+});
+
+const form = useForm<z.infer<typeof schema>>({
+  resolver: zodResolver(schema),
+});
+
+// ... no JSX
+<Form {...form}>
+  <form onSubmit={form.handleSubmit(onSubmit)}>
+    <FormField
+      control={form.control}
+      name="email"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>Email</FormLabel>
+          <FormControl>
+            <Input {...field} />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+    <Button type="submit">Enviar</Button>
+  </form>
+</Form>
+```
+
+### Schemas Compartilhados
+
+Sempre que possível, defina o esquema em `lib/schemas/*.ts` para que possa ser usado tanto no frontend quanto nas API routes (backend) para validação consistente.
+
 ## Padrão Obrigatório: `cloudflare:workers` Dinâmico
 
 `import { env } from "cloudflare:workers"` **estático não funciona** em RSC server components com `@cloudflare/vite-plugin`. O módulo é resolvido antes do workerd prover as bindings.

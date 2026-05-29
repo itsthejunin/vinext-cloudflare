@@ -1,13 +1,23 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { uploadSchema, type UploadValues } from "@/app/lib/schemas/upload";
+import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { Button } from "@/app/components/ui/button";
+import { Badge } from "@/app/components/ui/badge";
+import { Skeleton } from "@/app/components/ui/skeleton";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/app/components/ui/form";
 
 type UploadedFile = {
   key: string;
@@ -21,7 +31,10 @@ export default function R2Page() {
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+
+  const form = useForm<UploadValues>({
+    resolver: zodResolver(uploadSchema),
+  });
 
   const fetchFiles = useCallback(async () => {
     const res = await fetch("/api/upload");
@@ -34,17 +47,15 @@ export default function R2Page() {
 
   useEffect(() => { fetchFiles(); }, [fetchFiles]);
 
-  const upload = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const file = fileRef.current?.files?.[0];
-    if (!file) return;
-
+  const onSubmit = async (values: UploadValues) => {
     setUploading(true);
-    const form = new FormData();
-    form.append("file", file);
-    await fetch("/api/upload", { method: "POST", body: form });
+    const formData = new FormData();
+    formData.append("file", values.file);
+    
+    await fetch("/api/upload", { method: "POST", body: formData });
+    
     setUploading(false);
-    if (fileRef.current) fileRef.current.value = "";
+    form.reset();
     fetchFiles();
   };
 
@@ -75,22 +86,36 @@ export default function R2Page() {
           <CardTitle>{t("r2.uploadFile")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={upload} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="file">File</Label>
-              <input
-                ref={fileRef}
-                id="file"
-                type="file"
-                className="block w-full text-sm text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 cursor-pointer"
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="file"
+                render={({ field: { value, onChange, ...fieldProps } }) => (
+                  <FormItem>
+                    <FormLabel>File</FormLabel>
+                    <FormControl>
+                      <input
+                        {...fieldProps}
+                        type="file"
+                        onChange={(event) =>
+                          onChange(event.target.files && event.target.files[0])
+                        }
+                        className="block w-full text-sm text-foreground file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 cursor-pointer"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <Button type="submit" disabled={uploading}>
-              {uploading ? t("r2.uploading") : t("r2.uploadButton")}
-            </Button>
-          </form>
+              <Button type="submit" disabled={uploading}>
+                {uploading ? t("r2.uploading") : t("r2.uploadButton")}
+              </Button>
+            </form>
+          </Form>
         </CardContent>
       </Card>
+
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

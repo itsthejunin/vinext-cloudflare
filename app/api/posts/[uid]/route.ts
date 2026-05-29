@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
-import { getPost, getLatestAiMetadata } from "@/lib/db/queries";
-import { updatePost, deletePost } from "@/lib/db/mutators";
+import { getDb } from "@/app/lib/db";
+import { getPost, getLatestAiMetadata } from "@/app/lib/db/queries";
+import { updatePost, deletePost } from "@/app/lib/db/mutators";
 
 export const runtime = "edge";
 

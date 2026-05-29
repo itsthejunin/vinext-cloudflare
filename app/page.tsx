@@ -2,9 +2,9 @@
 
 import { useTranslation } from "react-i18next";
 import { DashboardStats } from "./dashboard-stats";
-import { AuthCTA } from "@/components/auth-cta";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { AuthCTA } from "@/app/components/auth-cta";
+import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { Separator } from "@/app/components/ui/separator";
 
 export default function Dashboard() {
   const { t } = useTranslation();

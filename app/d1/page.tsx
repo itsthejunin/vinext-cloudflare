@@ -3,13 +3,23 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { postSchema, type PostValues } from "@/app/lib/schemas/post";
+import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { Button } from "@/app/components/ui/button";
+import { Input } from "@/app/components/ui/input";
+import { Textarea } from "@/app/components/ui/textarea";
+import { Badge } from "@/app/components/ui/badge";
+import { Skeleton } from "@/app/components/ui/skeleton";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/app/components/ui/form";
 
 type Post = {
   uid: string;
@@ -22,10 +32,16 @@ type Post = {
 export default function D1Page() {
   const { t } = useTranslation();
   const [posts, setPosts] = useState<Post[]>([]);
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
+
+  const form = useForm<PostValues>({
+    resolver: zodResolver(postSchema),
+    defaultValues: {
+      title: "",
+      content: "",
+    },
+  });
 
   const fetchPosts = useCallback(async () => {
     const res = await fetch("/api/posts");
@@ -35,17 +51,14 @@ export default function D1Page() {
 
   useEffect(() => { fetchPosts(); }, [fetchPosts]);
 
-  const createPost = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title || !content) return;
+  const onSubmit = async (values: PostValues) => {
     setCreating(true);
     await fetch("/api/posts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, content }),
+      body: JSON.stringify(values),
     });
-    setTitle("");
-    setContent("");
+    form.reset();
     setCreating(false);
     fetchPosts();
   };
@@ -62,35 +75,51 @@ export default function D1Page() {
           <CardTitle>{t("d1.createPost")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={createPost} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="title">{t("d1.titlePlaceholder")}</Label>
-              <Input
-                id="title"
-                placeholder={t("d1.titlePlaceholder")}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("d1.titlePlaceholder")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={t("d1.titlePlaceholder")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="content">{t("d1.contentPlaceholder")}</Label>
-              <Textarea
-                id="content"
-                placeholder={t("d1.contentPlaceholder")}
-                rows={5}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
+
+              <FormField
+                control={form.control}
+                name="content"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("d1.contentPlaceholder")}</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder={t("d1.contentPlaceholder")}
+                        rows={5}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <div className="flex items-center gap-3">
-              <Button type="submit" disabled={creating}>
-                {creating ? t("d1.creating") : t("d1.createButton")}
-              </Button>
-              <p className="text-xs text-muted-foreground">{t("d1.triggerInfo")}</p>
-            </div>
-          </form>
+
+              <div className="flex items-center gap-3">
+                <Button type="submit" disabled={creating}>
+                  {creating ? t("d1.creating") : t("d1.createButton")}
+                </Button>
+                <p className="text-xs text-muted-foreground">{t("d1.triggerInfo")}</p>
+              </div>
+            </form>
+          </Form>
         </CardContent>
       </Card>
+
 
       {loading ? (
         <div className="space-y-3">

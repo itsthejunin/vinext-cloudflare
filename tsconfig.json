@@ -10,7 +10,7 @@
     "types": ["./types/env.d.ts", "./worker-configuration.d.ts"],
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./app/*"]
+      "@/*": ["./*"]
     }
   },
   "include": ["app", "lib", "worker", "types", "*.ts"],

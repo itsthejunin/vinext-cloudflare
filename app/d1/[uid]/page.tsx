@@ -2,12 +2,12 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { detectLanguage, getTranslations } from "../../../lib/i18n-server";
-import { getDb } from "@/lib/db";
-import { getPost, getLatestAiMetadata } from "@/lib/db/queries";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
+import { getDb } from "@/app/lib/db";
+import { getPost, getLatestAiMetadata } from "@/app/lib/db/queries";
+import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { Badge } from "@/app/components/ui/badge";
+import { Separator } from "@/app/components/ui/separator";
+import { Button } from "@/app/components/ui/button";
 
 async function getCache() {
   try {
