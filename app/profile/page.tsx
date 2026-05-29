@@ -13,7 +13,7 @@ async function getSession() {
     if (!env?.DB) return null;
     const { createAuth } = await import("@/lib/auth");
     const h = await headers();
-    return createAuth(env.DB).api.getSession({ headers: h });
+    return createAuth(env).api.getSession({ headers: h });
   } catch {
     return null;
   }
